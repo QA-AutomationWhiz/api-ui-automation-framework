@@ -1,0 +1,32 @@
+name: Test Automation
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run Pytest (API + UI)
+        run: |
+          pytest -m "api or ui" --html=reports/report.html
+
+      - name: Run Behave (E2E)
+        run: |
+          behave tests/e2e/features/
+
+      - name: Upload Reports
+        uses: actions/upload-artifact@v3
+        with:
+          name: test-reports
+          path: reports/
